@@ -55,3 +55,47 @@ textarea:focus {
     display: none;
   }
 }
+
+/* PDF Export Color Overrides - Forces RGB colors for html2canvas compatibility */
+.pdf-export-mode,
+.pdf-export-mode * {
+  /* Amber colors */
+  --color-amber-50: #fffbeb !important;
+  --color-amber-100: #fef3c7 !important;
+  --color-amber-200: #fde68a !important;
+  --color-amber-500: #f59e0b !important;
+  --color-amber-600: #d97706 !important;
+  --color-amber-700: #b45309 !important;
+  --color-amber-900: #78350f !important;
+  
+  /* Sky colors */
+  --color-sky-50: #f0f9ff !important;
+  --color-sky-100: #e0f2fe !important;
+  --color-sky-200: #bae6fd !important;
+  --color-sky-300: #7dd3fc !important;
+  --color-sky-500: #0ea5e9 !important;
+  --color-sky-600: #0284c7 !important;
+  --color-sky-700: #0369a1 !important;
+  --color-sky-800: #075985 !important;
+  --color-sky-900: #0c4a6e !important;
+  
+  /* Gray colors */
+  --color-gray-50: #f9fafb !important;
+  --color-gray-100: #f3f4f6 !important;
+  --color-gray-200: #e5e7eb !important;
+  --color-gray-300: #d1d5db !important;
+  --color-gray-400: #9ca3af !important;
+  --color-gray-500: #6b7280 !important;
+  --color-gray-600: #4b5563 !important;
+  --color-gray-700: #374151 !important;
+  --color-gray-800: #1f2937 !important;
+  
+  /* Slate colors */
+  --color-slate-100: #f1f5f9 !important;
+  
+  /* Red */
+  --color-red-500: #ef4444 !important;
+  
+  /* White */
+  --color-white: #ffffff !important;
+}

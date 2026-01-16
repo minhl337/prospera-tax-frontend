@@ -13,6 +13,8 @@ import {
   Form3Data,
   CertificationData,
 } from "@/types/form"
+import jsPDF from "jspdf"
+import domtoimage from "dom-to-image-more"
 
 const initialTaxpayerInfo: TaxpayerInfo = {
   firstName: "",
@@ -128,12 +130,96 @@ export default function Home() {
     requiredFields: isSpanish ? "Campos obligatorios" : "Required fields",
     resetForm: isSpanish ? "Restablecer Formulario" : "Reset Form",
     generatePdf: isSpanish ? "Generar PDF" : "Generate PDF",
+    generatingPdf: isSpanish ? "Generando..." : "Generating...",
     emailFooter: isSpanish
       ? "Envíe el formulario completado al Comisionado de Impuestos de Próspera:"
       : "Email completed form to Próspera Tax Commissioner:",
-    pdfAlert: isSpanish
-      ? "La generación de PDF se implementará en la versión 2. Los datos del formulario han sido recopilados."
-      : "PDF generation will be implemented in version 2. Form data has been collected.",
+  }
+
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false)
+
+  const generatePDF = async () => {
+    const element = document.getElementById("tax-form-content")
+    if (!element) return
+
+    setIsGeneratingPdf(true)
+
+    try {
+      // Use dom-to-image-more which handles modern CSS better
+      const imgData = await domtoimage.toPng(element, {
+        quality: 1,
+        bgcolor: "#ffffff",
+        scale: 2, // Higher quality
+      })
+
+      // Get image dimensions by loading it
+      const img = new Image()
+      await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+        img.src = imgData
+      })
+
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      })
+
+      const pdfWidth = pdf.internal.pageSize.getWidth()
+      const pdfHeight = pdf.internal.pageSize.getHeight()
+      const imgWidth = img.width
+      const imgHeight = img.height
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight)
+      const imgX = (pdfWidth - imgWidth * ratio) / 2
+      const scaledHeight = imgHeight * ratio
+
+      // If content is taller than one page, split across multiple pages
+      let heightLeft = scaledHeight
+      let position = 0
+
+      // Add first page
+      pdf.addImage(
+        imgData,
+        "PNG",
+        imgX,
+        position,
+        imgWidth * ratio,
+        scaledHeight
+      )
+      heightLeft -= pdfHeight
+
+      // Add additional pages if needed
+      while (heightLeft > 0) {
+        position = heightLeft - scaledHeight
+        pdf.addPage()
+        pdf.addImage(
+          imgData,
+          "PNG",
+          imgX,
+          position,
+          imgWidth * ratio,
+          scaledHeight
+        )
+        heightLeft -= pdfHeight
+      }
+
+      // Generate filename
+      const formType = formOptions.formType === "form1" ? "Form1" : "Form3"
+      const taxpayerName = taxpayerInfo.lastName || "TaxReturn"
+      const fileName = `Prospera_${formType}_${taxpayerName}_${formOptions.taxYear}.pdf`
+
+      pdf.save(fileName)
+    } catch (error) {
+      console.error("Error generating PDF:", error)
+      alert(
+        isSpanish
+          ? "Error al generar el PDF. Por favor, inténtelo de nuevo."
+          : "Error generating PDF. Please try again."
+      )
+    } finally {
+      setIsGeneratingPdf(false)
+    }
   }
 
   return (
@@ -178,7 +264,7 @@ export default function Home() {
 
         <div className="bg-white rounded-xl shadow-xl overflow-hidden mt-5">
           {/* Form Content */}
-          <div className="p-8 space-y-10">
+          <div id="tax-form-content" className="p-8 space-y-10">
             {/* Taxpayer Info */}
             <section>
               <TaxpayerInfoSection
@@ -246,22 +332,13 @@ export default function Home() {
                 </button>
                 <button
                   type="button"
-                  className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium shadow-sm"
-                  onClick={() => {
-                    // TODO: Implement PDF generation in v2
-                    alert(pageLabels.pdfAlert)
-                    console.log({
-                      taxpayerInfo,
-                      formOptions,
-                      formData:
-                        formOptions.formType === "form1"
-                          ? form1Data
-                          : form3Data,
-                      certification,
-                    })
-                  }}
+                  className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={generatePDF}
+                  disabled={isGeneratingPdf}
                 >
-                  {pageLabels.generatePdf}
+                  {isGeneratingPdf
+                    ? pageLabels.generatingPdf
+                    : pageLabels.generatePdf}
                 </button>
               </div>
             </div>
