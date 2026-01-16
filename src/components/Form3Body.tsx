@@ -16,7 +16,6 @@ export default function Form3Body({
 }: Form3BodyProps) {
   const currencySymbol = currency === "USD" ? "$" : "L"
   const isInitialMount = useRef(true)
-  const prevInputsRef = useRef<string>("")
 
   const parseNum = (val: string): number => {
     const num = parseFloat(val.replace(/,/g, ""))
@@ -35,52 +34,59 @@ export default function Form3Body({
     onChange({ ...data, [field]: value })
   }
 
-  // Calculate all derived fields
-  const calculateFields = () => {
+  // Calculate Line 2: 50% of Line 1
+  const calcLine2 = () => {
     const line1 = parseNum(data.line1_retailValue)
-    const line4 = parseNum(data.line4_marketableTaxCredit)
-
-    // Line 2: 50% of Line 1
-    const line2_calc = line1 * 0.5
-
-    // Line 3: 5% of Line 2
-    const line3_calc = line2_calc * 0.05
-
-    // Line 5: Line 3 - Line 4 (cannot be negative)
-    const line5_calc = Math.max(0, line3_calc - line4)
-
-    return {
-      line2: formatNum(line2_calc),
-      line3: formatNum(line3_calc),
-      line5: formatNum(line5_calc),
-    }
+    return line1 * 0.5
   }
 
-  // Only auto-fill on input field changes (not calculated fields)
-  const inputsKey = `${data.line1_retailValue}|${data.line4_marketableTaxCredit}|${currency}`
+  // Calculate Line 3: 5% of Line 2 (uses stored value)
+  const calcLine3 = () => {
+    const line2 = parseNum(data.line2_presumedValueAdded)
+    return line2 * 0.05
+  }
 
+  // Calculate Line 5: Line 3 - Line 4 (uses stored values)
+  const calcLine5 = () => {
+    const line3 = parseNum(data.line3_initialVATCalculation)
+    const line4 = parseNum(data.line4_marketableTaxCredit)
+    return Math.max(0, line3 - line4)
+  }
+
+  // Effect for Line 2 (depends on Line 1)
   useEffect(() => {
-    // Skip initial mount
-    if (isInitialMount.current) {
-      isInitialMount.current = false
-      prevInputsRef.current = inputsKey
-      return
-    }
-
-    // Only recalculate if input fields changed
-    if (prevInputsRef.current !== inputsKey) {
-      prevInputsRef.current = inputsKey
-      const calc = calculateFields()
-
-      onChange({
-        ...data,
-        line2_presumedValueAdded: calc.line2,
-        line3_initialVATCalculation: calc.line3,
-        line5_vatLiability: calc.line5,
-      })
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine2())
+    if (newVal !== data.line2_presumedValueAdded) {
+      onChange({ ...data, line2_presumedValueAdded: newVal })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputsKey])
+  }, [data.line1_retailValue])
+
+  // Effect for Line 3 (depends on Line 2)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine3())
+    if (newVal !== data.line3_initialVATCalculation) {
+      onChange({ ...data, line3_initialVATCalculation: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line2_presumedValueAdded])
+
+  // Effect for Line 5 (depends on Line 3, Line 4)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine5())
+    if (newVal !== data.line5_vatLiability) {
+      onChange({ ...data, line5_vatLiability: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line3_initialVATCalculation, data.line4_marketableTaxCredit])
+
+  // Mark initial mount complete after first render
+  useEffect(() => {
+    isInitialMount.current = false
+  }, [])
 
   const inputClass =
     "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 text-right font-mono"

@@ -16,7 +16,6 @@ export default function Form1Body({
 }: Form1BodyProps) {
   const currencySymbol = currency === "USD" ? "$" : "L"
   const isInitialMount = useRef(true)
-  const prevInputsRef = useRef<string>("")
 
   const parseNum = (val: string): number => {
     const num = parseFloat(val.replace(/,/g, ""))
@@ -35,76 +34,128 @@ export default function Form1Body({
     onChange({ ...data, [field]: value })
   }
 
-  // Calculate all derived fields
-  const calculateFields = () => {
+  // Calculate Line 2: 50% of Line 1 less deduction
+  const calcLine2 = () => {
     const line1 = parseNum(data.line1_employmentRevenue)
-    const line3 = parseNum(data.line3_businessRevenue)
-    const line5_input = parseNum(data.line5_deduction)
-    const line8 = parseNum(data.line8_marketableTaxCredit)
-    const line10 = parseNum(data.line10_taxWithheld)
-
-    // Line 2: 50% of Line 1 less $8,000 (or lempira equivalent)
     const deductionAmount = currency === "USD" ? 8000 : 8000 * 24.75
-    const line2_calc = Math.max(0, line1 * 0.5 - deductionAmount)
+    return Math.max(0, line1 * 0.5 - deductionAmount)
+  }
 
-    // Line 4: 50% of Line 3
-    const line4_calc = line3 * 0.5
+  // Calculate Line 4: 50% of Line 3
+  const calcLine4 = () => {
+    const line3 = parseNum(data.line3_businessRevenue)
+    return line3 * 0.5
+  }
 
-    // Line 6: Line 2 + Line 4 - Line 5
-    const line6_calc = line2_calc + line4_calc - line5_input
+  // Calculate Line 6: Line 2 + Line 4 - Line 5 (uses stored values)
+  const calcLine6 = () => {
+    const line2 = parseNum(data.line2_presumedIncomeEmployment)
+    const line4 = parseNum(data.line4_presumedIncomeBusiness)
+    const line5 = parseNum(data.line5_deduction)
+    return line2 + line4 - line5
+  }
 
-    // Line 7: 10% of Line 6
-    const line7_calc = Math.max(0, line6_calc * 0.1)
+  // Calculate Line 7: 10% of Line 6 (uses stored value)
+  const calcLine7 = () => {
+    const line6 = parseNum(data.line6_aggregatePresumedIncome)
+    return Math.max(0, line6 * 0.1)
+  }
 
-    // Line 9: Line 7 - Line 8 (cannot be negative for liability)
-    const line9_calc = Math.max(0, line7_calc - line8)
+  // Calculate Line 9: Line 7 - Line 8 (uses stored values)
+  const calcLine9 = () => {
+    const line7 = parseNum(data.line7_initialIncomeTax)
+    const line8 = parseNum(data.line8_marketableTaxCredit)
+    return Math.max(0, line7 - line8)
+  }
 
-    // Line 11: Amount owed = Line 9 - Line 10 (if positive)
-    const line11_calc = Math.max(0, line9_calc - line10)
-
-    // Line 12: Refund = Line 10 - Line 9 (if positive)
-    const line12_calc = Math.max(0, line10 - line9_calc)
-
+  // Calculate Line 11 & 12: Based on Line 9 and Line 10
+  const calcLine11And12 = () => {
+    const line9 = parseNum(data.line9_incomeTaxLiability)
+    const line10 = parseNum(data.line10_taxWithheld)
+    const diff = line9 - line10
     return {
-      line2: formatNum(line2_calc),
-      line4: formatNum(line4_calc),
-      line6: formatNum(line6_calc),
-      line7: formatNum(line7_calc),
-      line9: formatNum(line9_calc),
-      line11: formatNum(line11_calc),
-      line12: formatNum(line12_calc),
+      line11: Math.max(0, diff),
+      line12: Math.max(0, -diff),
     }
   }
 
-  // Only auto-fill on input field changes (not calculated fields)
-  const inputsKey = `${data.line1_employmentRevenue}|${data.line3_businessRevenue}|${data.line5_deduction}|${data.line8_marketableTaxCredit}|${data.line10_taxWithheld}|${currency}`
-
+  // Effect for Line 2 (depends on Line 1 and currency)
   useEffect(() => {
-    // Skip initial mount
-    if (isInitialMount.current) {
-      isInitialMount.current = false
-      prevInputsRef.current = inputsKey
-      return
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine2())
+    if (newVal !== data.line2_presumedIncomeEmployment) {
+      onChange({ ...data, line2_presumedIncomeEmployment: newVal })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line1_employmentRevenue, currency])
 
-    // Only recalculate if input fields changed
-    if (prevInputsRef.current !== inputsKey) {
-      prevInputsRef.current = inputsKey
-      const calc = calculateFields()
+  // Effect for Line 4 (depends on Line 3)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine4())
+    if (newVal !== data.line4_presumedIncomeBusiness) {
+      onChange({ ...data, line4_presumedIncomeBusiness: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line3_businessRevenue])
 
+  // Effect for Line 6 (depends on Line 2, Line 4, Line 5)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine6())
+    if (newVal !== data.line6_aggregatePresumedIncome) {
+      onChange({ ...data, line6_aggregatePresumedIncome: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    data.line2_presumedIncomeEmployment,
+    data.line4_presumedIncomeBusiness,
+    data.line5_deduction,
+  ])
+
+  // Effect for Line 7 (depends on Line 6)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine7())
+    if (newVal !== data.line7_initialIncomeTax) {
+      onChange({ ...data, line7_initialIncomeTax: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line6_aggregatePresumedIncome])
+
+  // Effect for Line 9 (depends on Line 7, Line 8)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const newVal = formatNum(calcLine9())
+    if (newVal !== data.line9_incomeTaxLiability) {
+      onChange({ ...data, line9_incomeTaxLiability: newVal })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.line7_initialIncomeTax, data.line8_marketableTaxCredit])
+
+  // Effect for Line 11 & 12 (depends on Line 9, Line 10)
+  useEffect(() => {
+    if (isInitialMount.current) return
+    const { line11, line12 } = calcLine11And12()
+    const newLine11 = formatNum(line11)
+    const newLine12 = formatNum(line12)
+    if (
+      newLine11 !== data.line11_amountOwed ||
+      newLine12 !== data.line12_refund
+    ) {
       onChange({
         ...data,
-        line2_presumedIncomeEmployment: calc.line2,
-        line4_presumedIncomeBusiness: calc.line4,
-        line6_aggregatePresumedIncome: calc.line6,
-        line7_initialIncomeTax: calc.line7,
-        line9_incomeTaxLiability: calc.line9,
-        line11_amountOwed: calc.line11,
-        line12_refund: calc.line12,
+        line11_amountOwed: newLine11,
+        line12_refund: newLine12,
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputsKey])
+  }, [data.line9_incomeTaxLiability, data.line10_taxWithheld])
+
+  // Mark initial mount complete after first render
+  useEffect(() => {
+    isInitialMount.current = false
+  }, [])
 
   const inputClass =
     "w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-amber-50 text-right font-mono"
