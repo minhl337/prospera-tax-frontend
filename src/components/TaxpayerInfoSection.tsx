@@ -1,31 +1,55 @@
 "use client"
 
-import { TaxpayerInfo } from "@/types/form"
+import { TaxpayerInfo, Language } from "@/types/form"
 
 interface TaxpayerInfoSectionProps {
   data: TaxpayerInfo
   onChange: (data: TaxpayerInfo) => void
+  language: Language
 }
 
 export default function TaxpayerInfoSection({
   data,
   onChange,
+  language,
 }: TaxpayerInfoSectionProps) {
   const handleChange = (field: keyof TaxpayerInfo, value: string) => {
     onChange({ ...data, [field]: value })
   }
 
+  const isSpanish = language === "es"
+
+  const labels = {
+    title: isSpanish ? "Información del Contribuyente" : "Taxpayer Information",
+    firstName: isSpanish ? "Nombre (Contribuyente)" : "First Name (Taxpayer)",
+    middleInitial: isSpanish ? "Inicial del Segundo Nombre" : "Middle Initial",
+    lastName: isSpanish ? "Apellido (Contribuyente)" : "Last Name (Taxpayer)",
+    residentPermitNumber: isSpanish
+      ? "Número de permiso de (e)Residencia (contribuyente)"
+      : "(e)Resident Permit Number (Taxpayer)",
+    homeAddress: isSpanish
+      ? "Dirección de la casa (número, apartamento y calle)"
+      : "Home Address (number, apt & street)",
+    email: isSpanish
+      ? "Correo electrónico de (e)Residencia (Contribuyente)"
+      : "(e)Residency E-Mail (Taxpayer)",
+    city: isSpanish ? "Ciudad/Pueblo/Jurisdicción" : "City/Town/Jurisdiction",
+    deptState: isSpanish ? "Departamento/Estado" : "Dept/State",
+    postalCode: isSpanish ? "Código postal" : "Postal Code",
+    country: isSpanish ? "País" : "Country",
+  }
+
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-semibold text-amber-900 border-b-2 border-amber-600 pb-2">
-        Taxpayer Information
+        {labels.title}
       </h2>
 
       {/* Row 1: Name fields */}
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-5">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            First Name (Taxpayer) <span className="text-red-500">*</span>
+            {labels.firstName} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -36,9 +60,9 @@ export default function TaxpayerInfoSection({
           />
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-3">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Middle Initial <span className="text-red-500">*</span>
+            {labels.middleInitial} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -52,9 +76,9 @@ export default function TaxpayerInfoSection({
           />
         </div>
 
-        <div className="col-span-5">
+        <div className="col-span-4">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Last Name (Taxpayer) <span className="text-red-500">*</span>
+            {labels.lastName} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -69,8 +93,7 @@ export default function TaxpayerInfoSection({
       {/* Row 2: Permit Number */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          (e)Resident Permit Number (Taxpayer){" "}
-          <span className="text-red-500">*</span>
+          {labels.residentPermitNumber} <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
@@ -84,8 +107,7 @@ export default function TaxpayerInfoSection({
       {/* Row 3: Home Address */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Home Address (number, apt & street){" "}
-          <span className="text-red-500">*</span>
+          {labels.homeAddress} <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
@@ -99,7 +121,7 @@ export default function TaxpayerInfoSection({
       {/* Row 4: Email */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          (e)Residency E-Mail (Taxpayer) <span className="text-red-500">*</span>
+          {labels.email} <span className="text-red-500">*</span>
         </label>
         <input
           type="email"
@@ -114,7 +136,7 @@ export default function TaxpayerInfoSection({
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-4">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            City/Town/Jurisdiction <span className="text-red-500">*</span>
+            {labels.city} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -127,7 +149,7 @@ export default function TaxpayerInfoSection({
 
         <div className="col-span-3">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Dept/State <span className="text-red-500">*</span>
+            {labels.deptState} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -140,7 +162,7 @@ export default function TaxpayerInfoSection({
 
         <div className="col-span-2">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Postal Code <span className="text-red-500">*</span>
+            {labels.postalCode} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -153,7 +175,7 @@ export default function TaxpayerInfoSection({
 
         <div className="col-span-3">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Country <span className="text-red-500">*</span>
+            {labels.country} <span className="text-red-500">*</span>
           </label>
           <input
             type="text"

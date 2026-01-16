@@ -33,6 +33,7 @@ const initialFormOptions: FormOptions = {
   accountingMethod: "cash",
   taxYear: new Date().getFullYear().toString(),
   taxQuarter: undefined,
+  language: "en",
 }
 
 const initialForm1Data: Form1Data = {
@@ -79,42 +80,80 @@ export default function Home() {
   const [certification, setCertification] =
     useState<CertificationData>(initialCertification)
 
+  const isSpanish = formOptions.language === "es"
+
   const getFormTitle = () => {
     if (formOptions.formType === "form1") {
-      return `Próspera ZEDE Natural Person Income Tax Return – Tax Year ${
-        formOptions.taxYear || "20__"
-      }`
+      return isSpanish
+        ? `Declaración del Impuesto sobre la Renta de las Personas Físicas Próspera ZEDE – Año fiscal ${
+            formOptions.taxYear || "20__"
+          }`
+        : `Próspera ZEDE Natural Person Income Tax Return – Tax Year ${
+            formOptions.taxYear || "20__"
+          }`
     }
     const quarter = formOptions.taxQuarter || "___"
-    return `Próspera ZEDE Retail VAT Quarterly Return (Natural Person Retailer) – Tax Quarter ${quarter}; Tax Year ${
-      formOptions.taxYear || "20__"
-    }`
+    return isSpanish
+      ? `Declaración Trimestral del IVA al por Menor Próspera ZEDE (Minorista de Personas Naturales) – Trimestre fiscal ${quarter}; Año fiscal ${
+          formOptions.taxYear || "20__"
+        }`
+      : `Próspera ZEDE Retail VAT Quarterly Return (Natural Person Retailer) – Tax Quarter ${quarter}; Tax Year ${
+          formOptions.taxYear || "20__"
+        }`
   }
 
   const getFormNumber = () => {
-    return formOptions.formType === "form1" ? "FORM 1" : "FORM 3"
+    return formOptions.formType === "form1"
+      ? isSpanish
+        ? "FORMULARIO 1"
+        : "FORM 1"
+      : isSpanish
+      ? "FORMULARIO 3"
+      : "FORM 3"
+  }
+
+  const pageLabels = {
+    portalTitle: isSpanish
+      ? "Portal de Impuestos Próspera"
+      : "Próspera Tax Portal",
+    portalSubtitle: isSpanish
+      ? "Sistema de Declaración de Impuestos ZEDE"
+      : "ZEDE Tax Return Filing System",
+    form1Type: isSpanish
+      ? "Declaración del Impuesto sobre la Renta"
+      : "Income Tax Return",
+    form3Type: isSpanish
+      ? "IVA al por Menor Trimestral"
+      : "Retail VAT Quarterly",
+    requiredFields: isSpanish ? "Campos obligatorios" : "Required fields",
+    resetForm: isSpanish ? "Restablecer Formulario" : "Reset Form",
+    generatePdf: isSpanish ? "Generar PDF" : "Generate PDF",
+    emailFooter: isSpanish
+      ? "Envíe el formulario completado al Comisionado de Impuestos de Próspera:"
+      : "Email completed form to Próspera Tax Commissioner:",
+    pdfAlert: isSpanish
+      ? "La generación de PDF se implementará en la versión 2. Los datos del formulario han sido recopilados."
+      : "PDF generation will be implemented in version 2. Form data has been collected.",
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-amber-50 to-sky-50">
+    <div className="min-h-screen bg-linear-to-br from-slate-100 via-amber-50 to-sky-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 text-white shadow-lg">
+      <header className="bg-linear-to-r from-amber-700 via-amber-600 to-amber-700 text-white shadow-lg">
         <div className="max-w-5xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">
-                Próspera Tax Portal
+                {pageLabels.portalTitle}
               </h1>
-              <p className="text-amber-100 mt-1">
-                ZEDE Tax Return Filing System
-              </p>
+              <p className="text-amber-100 mt-1">{pageLabels.portalSubtitle}</p>
             </div>
             <div className="text-right">
               <div className="text-2xl font-bold">{getFormNumber()}</div>
               <div className="text-amber-200 text-sm">
                 {formOptions.formType === "form1"
-                  ? "Income Tax Return"
-                  : "Retail VAT Quarterly"}
+                  ? pageLabels.form1Type
+                  : pageLabels.form3Type}
               </div>
             </div>
           </div>
@@ -145,6 +184,7 @@ export default function Home() {
               <TaxpayerInfoSection
                 data={taxpayerInfo}
                 onChange={setTaxpayerInfo}
+                language={formOptions.language}
               />
             </section>
 
@@ -158,12 +198,14 @@ export default function Home() {
                   data={form1Data}
                   currency={formOptions.currency}
                   onChange={setForm1Data}
+                  language={formOptions.language}
                 />
               ) : (
                 <Form3Body
                   data={form3Data}
                   currency={formOptions.currency}
                   onChange={setForm3Data}
+                  language={formOptions.language}
                 />
               )}
             </section>
@@ -176,6 +218,7 @@ export default function Home() {
               <CertificationSection
                 data={certification}
                 onChange={setCertification}
+                language={formOptions.language}
               />
             </section>
           </div>
@@ -184,7 +227,8 @@ export default function Home() {
           <div className="bg-gray-50 border-t border-gray-200 px-8 py-6">
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">
-                <span className="text-red-500">*</span> Required fields
+                <span className="text-red-500">*</span>{" "}
+                {pageLabels.requiredFields}
               </p>
               <div className="flex space-x-4">
                 <button
@@ -198,16 +242,14 @@ export default function Home() {
                     setCertification(initialCertification)
                   }}
                 >
-                  Reset Form
+                  {pageLabels.resetForm}
                 </button>
                 <button
                   type="button"
                   className="px-6 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors font-medium shadow-sm"
                   onClick={() => {
                     // TODO: Implement PDF generation in v2
-                    alert(
-                      "PDF generation will be implemented in version 2. Form data has been collected."
-                    )
+                    alert(pageLabels.pdfAlert)
                     console.log({
                       taxpayerInfo,
                       formOptions,
@@ -219,7 +261,7 @@ export default function Home() {
                     })
                   }}
                 >
-                  Generate PDF
+                  {pageLabels.generatePdf}
                 </button>
               </div>
             </div>
@@ -229,7 +271,7 @@ export default function Home() {
         {/* Footer Info */}
         <div className="mt-8 text-center text-sm text-gray-500">
           <p>
-            Email completed form to Próspera Tax Commissioner:{" "}
+            {pageLabels.emailFooter}{" "}
             <a
               href="mailto:gsp@prospera.hn"
               className="text-amber-600 hover:text-amber-700 font-medium"

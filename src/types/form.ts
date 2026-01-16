@@ -2,6 +2,7 @@ export type FormType = 'form1' | 'form3';
 export type Currency = 'USD' | 'HNL'; // HNL = Honduran Lempira
 export type AccountingMethod = 'cash' | 'accrual';
 export type TaxQuarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
+export type Language = 'en' | 'es';
 
 export interface TaxpayerInfo {
   firstName: string;
@@ -22,6 +23,7 @@ export interface FormOptions {
   accountingMethod: AccountingMethod;
   taxYear: string;
   taxQuarter?: TaxQuarter; // Only for Form 3
+  language: Language;
 }
 
 // Form 1 - Income Tax Calculation

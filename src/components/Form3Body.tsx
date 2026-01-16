@@ -1,21 +1,24 @@
 "use client"
 
-import { Form3Data, Currency } from "@/types/form"
+import { Form3Data, Currency, Language } from "@/types/form"
 import { useEffect, useRef } from "react"
 
 interface Form3BodyProps {
   data: Form3Data
   currency: Currency
   onChange: (data: Form3Data) => void
+  language: Language
 }
 
 export default function Form3Body({
   data,
   currency,
   onChange,
+  language,
 }: Form3BodyProps) {
   const currencySymbol = currency === "USD" ? "$" : "L"
   const isInitialMount = useRef(true)
+  const isSpanish = language === "es"
 
   const parseNum = (val: string): number => {
     const num = parseFloat(val.replace(/,/g, ""))
@@ -93,14 +96,39 @@ export default function Form3Body({
   const calculatedClass =
     "w-full px-3 py-2 border border-sky-300 rounded-md shadow-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-sky-50 text-right font-mono"
 
+  const labels = {
+    title: isSpanish ? "CÁLCULO DEL IMPUESTO SOBRE EL VALOR AÑADIDO AL POR MENOR" : "RETAIL VALUE ADDED TAX CALCULATION",
+    stateIn: isSpanish ? "Estado en" : "State in",
+    usdOrLempira: currency === "USD" ? "USD" : "Lempira",
+    autoCalculated: isSpanish ? "Auto-calculado • Editable" : "Auto-calculated • Editable",
+    line1: isSpanish
+      ? "Valor recibido en un trimestre fiscal específico por la venta de bienes y servicios suministrados por el contribuyente desde una ubicación en la Próspera ZEDE a usuario(s) final(es) según lo determinado por §§2-1-38-9-0-0-60(2), et seq."
+      : "Value received in specified tax quarter from sale of goods and services supplied by taxpayer from a location in Próspera ZEDE to end user(s) as determined per §§2-1-38-9-0-0-60(2), et seq.",
+    line2: isSpanish
+      ? "Valor Presunto Añadido por la Actividad Minorista en el trimestre fiscal (50% de la línea 1)"
+      : "Presumed Value Added by Retail Activity in tax quarter (50% of line 1)",
+    line3: isSpanish
+      ? "Cálculo inicial del IVA al por menor (5% de la línea 2; si se aplica una exención o un tipo diferente, calcule en consecuencia y especifique en una hoja aparte con soporte)"
+      : "Initial Retail VAT Calculation (5% of line 2; if exemption or different rate applies, calculate accordingly and specify on separate sheet with support)",
+    line4: isSpanish
+      ? "Se aplica el crédito por el crédito fiscal comercial (adjunte los formularios del MTC a la cantidad de apoyo; NO PUEDE EXCEDER LA CANTIDAD en la línea 3)"
+      : "Credit for Marketable Tax Credit Applied (attach MTC forms to support amount; CANNOT EXCEED AMOUNT in line 3)",
+    line4Warning: isSpanish
+      ? `Advertencia: El crédito excede el monto de la línea 3 (${currencySymbol}${data.line3_initialVATCalculation || "0.00"})`
+      : `Warning: Credit exceeds line 3 amount (${currencySymbol}${data.line3_initialVATCalculation || "0.00"})`,
+    line5: isSpanish
+      ? "Su responsabilidad de impuestos de IVA al por menor para el trimestre fiscal (reste la cantidad de la línea 4 de la línea 3); por favor entregue el cheque a nombre de Nick Dranias Law & Policy Analysis LLC, Fideicomisario Interino del Fideicomiso Próspera en 3145 E. Chandler Blvd., Ste 110, Phoenix, AZ 85048, o pague por transferencia a Arizona IOLTA Trust, Bank of America, NA (USA), 222 Broadway, New York NY 10038; Número de cuenta: 457041473252; Número de ruta: 122101706 (papel y electrónico) 026009593 (transferencias); SWFT: BOFAUS3N."
+      : "Your Retail VAT Tax Liability for Tax Quarter (subtract amount in line 4 from line 3); please deliver check made payable to Nick Dranias Law & Policy Analysis LLC, Interim Trustee of the Próspera Trust at 3145 E. Chandler Blvd., Ste 110, Phoenix, AZ 85048, or pay by wire to Arizona IOLTA Trust, Bank of America, NA (USA), 222 Broadway, New York NY 10038; Account Number: 457041473252; Routing Number: 122101706 (paper & electronic) 026009593 (wires); SWFT: BOFAUS3N.",
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b-2 border-amber-600 pb-2">
         <h2 className="text-xl font-semibold text-amber-900">
-          RETAIL VALUE ADDED TAX CALCULATION
+          {labels.title}
         </h2>
         <span className="text-sm font-medium text-gray-600">
-          State in {currency === "USD" ? "USD" : "Lempira"}
+          {labels.stateIn} {labels.usdOrLempira}
         </span>
       </div>
 
@@ -109,10 +137,7 @@ export default function Form3Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">1.</span> Value received in specified
-              tax quarter from sale of goods and services supplied by taxpayer
-              from a location in Próspera ZEDE to end user(s) as determined per
-              §§2-1-38-9-0-0-60(2), et seq.
+              <span className="font-bold">1.</span> {labels.line1}
               <span className="text-red-500 ml-1">*</span>
             </label>
           </div>
@@ -138,12 +163,11 @@ export default function Form3Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">2.</span> Presumed Value Added by
-              Retail Activity in tax quarter (50% of line 1)
+              <span className="font-bold">2.</span> {labels.line2}
               <span className="text-red-500 ml-1">*</span>
             </label>
             <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
+              {labels.autoCalculated}
             </p>
           </div>
           <div className="col-span-4">
@@ -168,13 +192,11 @@ export default function Form3Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">3.</span> Initial Retail VAT
-              Calculation (5% of line 2; if exemption or different rate applies,
-              calculate accordingly and specify on separate sheet with support)
+              <span className="font-bold">3.</span> {labels.line3}
               <span className="text-red-500 ml-1">*</span>
             </label>
             <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
+              {labels.autoCalculated}
             </p>
           </div>
           <div className="col-span-4">
@@ -199,9 +221,7 @@ export default function Form3Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">4.</span> Credit for Marketable Tax
-              Credit Applied (attach MTC forms to support amount; CANNOT EXCEED
-              AMOUNT in line 3)
+              <span className="font-bold">4.</span> {labels.line4}
               <span className="text-red-500 ml-1">*</span>
             </label>
             {parseNum(data.line4_marketableTaxCredit) >
@@ -219,8 +239,7 @@ export default function Form3Body({
                       clipRule="evenodd"
                     />
                   </svg>
-                  Warning: Credit exceeds line 3 amount ({currencySymbol}
-                  {data.line3_initialVATCalculation || "0.00"})
+                  {labels.line4Warning}
                 </p>
               )}
           </div>
@@ -252,18 +271,11 @@ export default function Form3Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">5.</span> Your Retail VAT Tax
-              Liability for Tax Quarter (subtract amount in line 4 from line 3);
-              please deliver check made payable to Nick Dranias Law & Policy
-              Analysis LLC, Interim Trustee of the Próspera Trust at 3145 E.
-              Chandler Blvd., Ste 110, Phoenix, AZ 85048, or pay by wire to
-              Arizona IOLTA Trust, Bank of America, NA (USA), 222 Broadway, New
-              York NY 10038; Account Number: 457041473252; Routing Number:
-              122101706 (paper & electronic) 026009593 (wires); SWFT: BOFAUS3N.
+              <span className="font-bold">5.</span> {labels.line5}
               <span className="text-red-500 ml-1">*</span>
             </label>
             <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
+              {labels.autoCalculated}
             </p>
           </div>
           <div className="col-span-4">

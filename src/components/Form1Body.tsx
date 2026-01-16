@@ -1,21 +1,24 @@
 "use client"
 
-import { Form1Data, Currency } from "@/types/form"
+import { Form1Data, Currency, Language } from "@/types/form"
 import { useEffect, useRef } from "react"
 
 interface Form1BodyProps {
   data: Form1Data
   currency: Currency
   onChange: (data: Form1Data) => void
+  language: Language
 }
 
 export default function Form1Body({
   data,
   currency,
   onChange,
+  language,
 }: Form1BodyProps) {
   const currencySymbol = currency === "USD" ? "$" : "L"
   const isInitialMount = useRef(true)
+  const isSpanish = language === "es"
 
   const parseNum = (val: string): number => {
     const num = parseFloat(val.replace(/,/g, ""))
@@ -162,14 +165,74 @@ export default function Form1Body({
   const calculatedClass =
     "w-full px-3 py-2 border border-sky-300 rounded-md shadow-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-sky-50 text-right font-mono"
 
+  const deductionDisplay = currency === "USD" ? "8,000.00" : "198,000.00"
+
+  const labels = {
+    title: isSpanish
+      ? "CÁLCULO DEL IMPUESTO SOBRE LA RENTA"
+      : "INCOME TAX CALCULATION",
+    stateIn: isSpanish ? "Estado en" : "State in",
+    usdOrLempira: isSpanish
+      ? currency === "USD"
+        ? "USD"
+        : "Lempira"
+      : currency === "USD"
+      ? "USD"
+      : "Lempira",
+    autoCalculated: isSpanish
+      ? "Auto-calculado • Editable"
+      : "Auto-calculated • Editable",
+    line1: isSpanish
+      ? "Los ingresos que surgen, proceden o se derivan de Próspera ZEDE por el empleo, incluidos los sueldos, salarios y otras compensaciones"
+      : "Revenue arising in, sourced or derived from Próspera ZEDE from employment, including wages, salary and other compensation",
+    line2: isSpanish
+      ? `Renta presunta del empleo (50% de la línea 1 menos ${currencySymbol}${deductionDisplay} (o su equivalente en lempiras) según los §§2-1-38-2-0-0-4, et seq.; introduzca 0 $ si es negativo)`
+      : `Presumed Income from Employment (50% of line 1 less ${currencySymbol}${deductionDisplay} per §§2-1-38-2-0-0-4, et seq.; enter $0 if negative)`,
+    line3: isSpanish
+      ? "Los ingresos que surgen, proceden o se derivan de Próspera ZEDE por su empresa, incluidos los cánones, dividendos o repartos (distintos de los incluidos en la línea 1)"
+      : "Revenue arising in, sourced or derived from Próspera ZEDE from trade, profession, business or company, including royalties, dividends or distributions (other than amounts included in line 1)",
+    line4: isSpanish
+      ? "Renta presunta de la empresa (50% de la línea 3 según §§2-1-38-3-0-0-8, et seq.)"
+      : "Presumed Income from Business (50% of line 3 per §§2-1-38-3-0-0-8, et seq.)",
+    line5: isSpanish
+      ? "Deducción conforme a la §2-1-38-4-0-0-21(2) por el 10% del importe distribuido a usted de cada empresa de la que usted sea propietario efectivo y que haya pagado impuestos sobre la renta por dicho importe en Próspera ZEDE a nivel de empresa como componente de la renta presunta de la empresa"
+      : "Deduction pursuant to §2-1-38-4-0-0-21(2) for 10% of amount distributed to you from each company that you beneficially own and which paid income taxes on such amount in Próspera ZEDE at the company level as a component of the company's presumed income.",
+    line6: isSpanish
+      ? "Ingreso presunto agregado (sume los montos de las líneas 2 y 4 y reste el monto de la línea 5)"
+      : "Aggregate Presumed Income (add amounts in lines 2 and 4 and subtract amount in line 5)",
+    line7: isSpanish
+      ? "Cálculo inicial del impuesto sobre la renta (10% de la línea 6; si se aplica una exención o un tipo diferente, calcule en consecuencia y especifique en una hoja separada con soporte)"
+      : "Initial Income Tax Calculation (10% of line 6; if exemption or different rate applies, calculate accordingly and specify on separate sheet with support)",
+    line8: isSpanish
+      ? "Crédito para el crédito fiscal negociable aplicado (adjunte los formularios MTC para respaldar la cantidad; NO PUEDE EXCEDER LA CANTIDAD en la línea 7)"
+      : "Credit for Marketable Tax Credit Applied (attach MTC forms to support amount; CANNOT EXCEED AMOUNT in line 7)",
+    line8Warning: isSpanish
+      ? `Advertencia: El crédito excede el monto de la línea 7 (${currencySymbol}${
+          data.line7_initialIncomeTax || "0.00"
+        })`
+      : `Warning: Credit exceeds line 7 amount (${currencySymbol}${
+          data.line7_initialIncomeTax || "0.00"
+        })`,
+    line9: isSpanish
+      ? "Impuesto sobre la renta del año fiscal (reste la cantidad de la línea 8 de la línea 7)"
+      : "Income Tax Liability for Tax Year (subtract amount in line 8 from line 7)",
+    line10: isSpanish
+      ? "Importe de la retención del IRPF por parte de Próspera ZEDE en el ejercicio fiscal (sólo aplicable a declarantes que no sean parte de un contrato de residencia)"
+      : "Amount of Income Tax Withheld by Próspera ZEDE for Tax Year (only applicable to filers that are not party to a residency contract)",
+    line11: isSpanish
+      ? "Cantidad que debe (envíe un correo electrónico a gsp@prospera.hn para conocer las opciones de pago)"
+      : "Amount You Owe (email gsp@prospera.hn for payment options)",
+    line12: isSpanish
+      ? "Reembolso al que tiene derecho (si el importe calculado en la línea 11 es negativo, introdúzcalo aquí como número positivo; no lo tenga en cuenta en caso contrario)"
+      : "Refund to Which You are Entitled (if amount calculated in line 11 would be negative, enter here as positive number; disregard otherwise)",
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b-2 border-amber-600 pb-2">
-        <h2 className="text-xl font-semibold text-amber-900">
-          INCOME TAX CALCULATION
-        </h2>
+        <h2 className="text-xl font-semibold text-amber-900">{labels.title}</h2>
         <span className="text-sm font-medium text-gray-600">
-          State in {currency === "USD" ? "USD" : "Lempira"}
+          {labels.stateIn} {labels.usdOrLempira}
         </span>
       </div>
 
@@ -178,9 +241,7 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">1.</span> Revenue arising in, sourced
-              or derived from Próspera ZEDE from employment, including wages,
-              salary and other compensation
+              <span className="font-bold">1.</span> {labels.line1}
               <span className="text-red-500 ml-1">*</span>
             </label>
           </div>
@@ -206,15 +267,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">2.</span> Presumed Income from
-              Employment (50% of line 1 less {currencySymbol}
-              {currency === "USD" ? "8,000.00" : "198,000.00"} per
-              §§2-1-38-2-0-0-4, et seq.; enter $0 if negative)
+              <span className="font-bold">2.</span> {labels.line2}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -238,10 +294,7 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">3.</span> Revenue arising in, sourced
-              or derived from Próspera ZEDE from trade, profession, business or
-              company, including royalties, dividends or distributions (other
-              than amounts included in line 1)
+              <span className="font-bold">3.</span> {labels.line3}
               <span className="text-red-500 ml-1">*</span>
             </label>
           </div>
@@ -267,13 +320,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">4.</span> Presumed Income from
-              Business (50% of line 3 per §§2-1-38-3-0-0-8, et seq.)
+              <span className="font-bold">4.</span> {labels.line4}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -297,11 +347,7 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">5.</span> Deduction pursuant to
-              §2-1-38-4-0-0-21(2) for 10% of amount distributed to you from each
-              company that you beneficially own and which paid income taxes on
-              such amount in Próspera ZEDE at the company level as a component
-              of the company&apos;s presumed income.
+              <span className="font-bold">5.</span> {labels.line5}
               <span className="text-red-500 ml-1">*</span>
             </label>
           </div>
@@ -327,13 +373,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">6.</span> Aggregate Presumed Income
-              (add amounts in lines 2 and 4 and subtract amount in line 5)
+              <span className="font-bold">6.</span> {labels.line6}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -357,15 +400,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">7.</span> Initial Income Tax
-              Calculation (10% of line 6; if exemption or different rate
-              applies, calculate accordingly and specify on separate sheet with
-              support)
+              <span className="font-bold">7.</span> {labels.line7}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -389,9 +427,7 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">8.</span> Credit for Marketable Tax
-              Credit Applied (attach MTC forms to support amount; CANNOT EXCEED
-              AMOUNT in line 7)
+              <span className="font-bold">8.</span> {labels.line8}
               <span className="text-red-500 ml-1">*</span>
             </label>
             {parseNum(data.line8_marketableTaxCredit) >
@@ -409,8 +445,7 @@ export default function Form1Body({
                       clipRule="evenodd"
                     />
                   </svg>
-                  Warning: Credit exceeds line 7 amount ({currencySymbol}
-                  {data.line7_initialIncomeTax || "0.00"})
+                  {labels.line8Warning}
                 </p>
               )}
           </div>
@@ -442,13 +477,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">9.</span> Income Tax Liability for Tax
-              Year (subtract amount in line 8 from line 7)
+              <span className="font-bold">9.</span> {labels.line9}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -472,9 +504,7 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">10.</span> Amount of Income Tax
-              Withheld by Próspera ZEDE for Tax Year (only applicable to filers
-              that are not party to a residency contract)
+              <span className="font-bold">10.</span> {labels.line10}
             </label>
           </div>
           <div className="col-span-4">
@@ -499,12 +529,9 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">11.</span> Amount You Owe (email
-              gsp@prospera.hn for payment options)
+              <span className="font-bold">11.</span> {labels.line11}
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
@@ -528,14 +555,10 @@ export default function Form1Body({
         <div className="grid grid-cols-12 gap-4 items-start">
           <div className="col-span-8">
             <label className="block text-sm font-medium text-gray-700">
-              <span className="font-bold">12.</span> Refund to Which You are
-              Entitled (if amount calculated in line 11 would be negative, enter
-              here as positive number; disregard otherwise)
+              <span className="font-bold">12.</span> {labels.line12}
               <span className="text-red-500 ml-1">*</span>
             </label>
-            <p className="text-xs text-sky-600 mt-1">
-              Auto-calculated • Editable
-            </p>
+            <p className="text-xs text-sky-600 mt-1">{labels.autoCalculated}</p>
           </div>
           <div className="col-span-4">
             <div className="relative">
